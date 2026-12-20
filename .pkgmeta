@@ -2,3 +2,4 @@ package-as: OpenMapVanilla
 
 ignore:
   - README.md
+  - release.config.js
