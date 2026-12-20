@@ -1,0 +1,40 @@
+## Interface: 11200
+## Title: OpenMap Vanilla
+## Notes: OpenMap's stitched world map for 1.12.1 and Unreal Azeroth. /openmap
+## Author: Criminal
+## Version: @project-version@
+## X-License: MIT (code); map art is not, see NOTICE.md
+## SavedVariables: OpenMapVanillaDB
+## OptionalDeps: pfQuest, EH_Quest, KoQuest, unrealQuest, !Questie, TomTom, ZygorGuidesViewerNG, Gatherer
+
+Data\Zones.lua
+Data\Areas.lua
+Data\Borders.lua
+Data\Tiles.lua
+Data\Minimap.lua
+Data\Interiors.lua
+Data\Caves.lua
+Init.lua
+Map\Frames.lua
+Map\Border.lua
+Map\Pyramid.lua
+Map\World.lua
+Map\Minimap.lua
+Map\Island.lua
+Map\Cities.lua
+Map\Interiors.lua
+Map\Overlays.lua
+Map\Strokes.lua
+Map\Patches.lua
+Map\Caves.lua
+Map\View.lua
+Map\Player.lua
+Map\Replace.lua
+Map\API.lua
+Plugins\PfQuest.lua
+Plugins\UnrealQuest.lua
+Plugins\Questie.lua
+Plugins\TomTom.lua
+Plugins\Zygor.lua
+Plugins\Gatherer.lua
+Slash.lua
