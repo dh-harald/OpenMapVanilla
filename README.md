@@ -170,6 +170,8 @@ The full reference is in [API.md](API.md). The plugins in `Plugins/` are working
   its design, and the masks the map is stitched with.
 - pfUI by Shagu (MIT): the table of exploration overlays.
 - Questie, from Astrolabe: the continents' places on the world map.
+- Claude (Anthropic), in Claude Code: wrote the addon's code and this README, with Criminal's ideas, decisions and
+  testing in the game.
 - ChatGPT (OpenAI): the paintings of Mount Hyjal and Ahn'Qiraj, made after the game's own minimap. Vanilla has no zone
   maps there.
 - The rest of the map art, minimap and border are Blizzard Entertainment's.
