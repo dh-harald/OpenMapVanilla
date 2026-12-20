@@ -1,3 +1,4 @@
+![GitHub Release](https://img.shields.io/github/v/release/dh-harald/OpenMapVanilla) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/dh-harald/OpenMapVanilla/package.yaml) ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/dh-harald/OpenMapVanilla/total)
 # OpenMap Vanilla
 
 One seamless world map for **WoW 1.12.1** and **Unreal Azeroth**. Every zone is stitched into its
