@@ -16,6 +16,8 @@ client, to the 1.12 API. One build runs on both clients: Lua 5.0 on 1.12.1, Lua 
 - **Detail that follows the zoom.** The painted map gives way to city maps, then to the game's own minimap,
   then to the insides of cities and caves (see [What you see](#what-you-see)).
 - **Your arrow**, turned the way you face.
+- **Unreal Azeroth's own places too.** Winter Veil Vale, its holiday zone, has its map here: zoomable, with
+  the minimap. (Your arrow isn't on it: the game doesn't tell addons where you are there.)
 - **Takes the place of the game's map.** M, the micro button, and addons that open the world map all bring up
   this one. One command switches back.
 - **Window or full screen**, with the game's own border art. The window can be moved and remembers its place.
@@ -25,17 +27,24 @@ client, to the 1.12 API. One build runs on both clients: Lua 5.0 on 1.12.1, Lua 
 
 ## Installation
 
-The addon folder must be named `OpenMapVanilla` and look like this:
+Put both folders from the release's zip (or from this repository) into `Interface/AddOns/`:
 
 ```
-Interface/AddOns/OpenMapVanilla/
-  OpenMapVanilla.toc
-  Data/  Map/  Media/  Plugins/
-  Tiles/
+Interface/AddOns/
+  OpenMapVanilla/
+    OpenMapVanilla.toc
+    Data/  Map/  Media/  Plugins/
+    Tiles/
+  OpenMapVanilla_UA/
+    OpenMapVanilla_UA.toc
+    Data.lua
 ```
 
 Everything it needs is included. `Tiles/` holds the map's art, about 525 MB in 4000 files, so the download
 is large.
+
+`OpenMapVanilla_UA` has the maps only Unreal Azeroth has. OpenMap Vanilla loads it there by itself; on 1.12.1 it
+is never loaded, and you can leave it out.
 
 Restart the client fully after installing or updating. A `/reload` does not pick up new files.
 
@@ -52,6 +61,8 @@ Press **M** or type `/openmap`. The map opens on the zone you are in.
 | Drag the window's edge | move the window |
 | Button next to the close button | switch between window and full screen |
 | Esc or M | close |
+
+In Winter Veil Vale (Unreal Azeroth) it opens on the vale's own map; zoom out of that to get to the world map.
 
 The title line shows the continent and the zoom, and the zone and coordinates under the cursor.
 
@@ -85,6 +96,7 @@ From far out to close in:
 | The game's minimap | over the last four wheel steps; over a city at half strength, so the city's own map stays readable |
 | The minimap inside Undercity, Ironforge, Orgrimmar, Stormwind and Darnassus | together with the minimap, also at half strength |
 | Caves, mines, crypts and the areas before instances (287 places) | when you zoom right in on one; the surface above it dims |
+| Winter Veil Vale (Unreal Azeroth) | on a map of its own, the minimap at half strength up close |
 
 ## Supported addons
 
@@ -117,6 +129,7 @@ KoQuest and Gatherer plugins have not been tried in a running game yet, so repor
 | --- | --- |
 | The continents, cities or caves are missing or blank | check that `Tiles/` is there and complete |
 | A file is missing or nothing changed after an update | restart the client, not just `/reload` |
+| The map doesn't open on Winter Veil Vale while you are there | `/openmap plugins` says whether `OpenMapVanilla_UA` was loaded |
 | An addon's pins don't show | `/openmap plugins` says whether it was found; then zoom in to a zone |
 | M opens the game's map | `/openmap blizzard` |
 | The window is somewhere you can't reach | `/run OpenMapVanillaDB.pos = nil`, then reopen the map |
@@ -145,6 +158,8 @@ The full reference is in [API.md](API.md). The plugins in `Plugins/` are working
 
 ### Layout
 
+In `OpenMapVanilla/`:
+
 | Path | Contents |
 | --- | --- |
 | `Init.lua` | shared table, constants, addon detection |
@@ -154,6 +169,10 @@ The full reference is in [API.md](API.md). The plugins in `Plugins/` are working
 | `Media/` | border, size button and line dot textures |
 | `Tiles/` | the map's art: continents, cities, interiors and caves |
 | `Slash.lua` | the `/openmap` command |
+
+The data is 1.12's. A client whose maps differ gets an addon of its own next to this one, `OpenMapVanilla_<client>`,
+loaded on demand on that client only (`Map/Client.lua`): maps off the continents, new or changed zones, minimap
+cells and tiles, whatever is not as in 1.12. `OpenMapVanilla_UA` is Unreal Azeroth's.
 
 ### Rules for the code
 

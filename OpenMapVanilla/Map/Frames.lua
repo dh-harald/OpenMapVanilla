@@ -39,8 +39,6 @@ OM.base = canvas:GetFrameLevel()
 -- higher one. 1.12 draws what's in a ScrollFrame in the order it was added to its parent, whatever the levels,
 -- and many layers are made only when they first show: there each goes into one of these (made in order now),
 -- the highest up to its level.
-local _, _, _, interface = GetBuildInfo()
-OM.UA = (GetUECvar or tonumber(interface) == 5875) and true or false        -- (1.12 says 11200)
 local LEVELS = { 1, 2, 12, 40, 42, 45, 47, 48, 49, 56, 57, 58, 59, 70, 200 }
 local slots = {}
 

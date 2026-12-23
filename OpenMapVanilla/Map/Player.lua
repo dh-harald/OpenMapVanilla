@@ -70,12 +70,20 @@ function OM.ReadPlayer()
 	SetMapToCurrentZone()
 	local x, y = GetPlayerMapPosition("player")
 	local c, file = GetCurrentMapContinent(), GetMapInfo()
-	S.player = nil
-	if not x or (x == 0 and y == 0) or not OM.data[c] or not file then return end
-	file = string.lower(file)
-	for _, z in ipairs(OM.data[c].zones) do
+	S.player, S.inMap = nil, nil
+	file = file and string.lower(file)
+	-- (a map off the continents: by its file, or by its id, the continent there less one: Unreal Azeroth
+	-- gives no file in Winter Veil Vale, nor a place; you're on it without those too)
+	local d = OM.data[c]
+	for _, m in ipairs(OM.maps) do
+		if m.zones[1].lfile == file or (m.id and c == m.id + 1) then
+			d, S.inMap, file = m, m, m.zones[1].lfile
+		end
+	end
+	if not d or not x or (x == 0 and y == 0) then return end
+	for _, z in ipairs(d.zones) do
 		if z.lfile == file then
-			S.player = { c = c, z = z, x = x, y = y }
+			S.player = { d = d, z = z, x = x, y = y }
 			return
 		end
 	end
@@ -87,7 +95,7 @@ function OM.PlacePlayer()
 		pin:Hide()
 		return
 	end
-	local x, y = OM.ToWorld(OM.data[pl.c], pl.z.ux + pl.x * pl.z.uw, pl.z.uy + pl.y * pl.z.uh)
+	local x, y = OM.ToWorld(pl.d, pl.z.ux + pl.x * pl.z.uw, pl.z.uy + pl.y * pl.z.uh)
 	-- (grown with the zoom as the pins are: its anchor offset is in its own, scaled units)
 	local k = OM.IconScale()
 	if pin.k ~= k then
@@ -108,15 +116,17 @@ pin:SetScript("OnUpdate", function()
 	end
 end)
 
--- frame the player's zone
+-- frame the player's zone, or the map off the continents the player is on
 function OM.ShowPlayer()
 	local pl = S.player
 	if not pl then
+		if S.inMap then return OM.ShowMap(S.inMap) end
 		OM.Print("No position here (an instance, or Blizzard's map is open).")
 		return
 	end
-	local d, z = OM.data[pl.c], pl.z
-	S.ease = nil
+	local d, z = pl.d, pl.z
+	if d.map then return OM.ShowMap(d) end
+	S.ease, S.map = nil, nil
 	S.fit = math.min(S.w / OM.DW, S.h / OM.DH)
 	S.zoom = math.min(S.fit * OM.MAX_ZOOM, math.min(S.w / (z.uw * d.ws), S.h / (z.uh * d.ws)) * 0.95)
 	S.cx, S.cy = OM.ToWorld(d, z.ux + pl.x * z.uw, z.uy + pl.y * z.uh)

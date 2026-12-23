@@ -167,7 +167,7 @@ local function Update()
 	local view = S.cx .. ":" .. S.cy .. ":" .. S.zoom .. ":" .. S.w .. ":" .. S.h
 	if view == lastView then return end
 	lastView = view
-	local near, n = S.zoom / S.fit >= MIN_ZOOM, 0
+	local near, n = OM.Past() >= MIN_ZOOM, 0
 	for _, m in ipairs(marks) do
 		if n < MAX and (near or m.far) and OM.InView(m.x, m.y, 1.05) then
 			n = n + 1

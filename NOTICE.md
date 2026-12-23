@@ -10,9 +10,9 @@ Entertainment. World of Warcraft and Warcraft are trademarks of Blizzard Enterta
 
 | What | Whose |
 | --- | --- |
-| `Tiles/` (continents, cities, interiors, caves), except what is named below | Blizzard Entertainment: made from World of Warcraft's own map and minimap art |
-| `Media/Border.tga`, `Media/BorderSides.tga`, `Media/Size*.tga` | Blizzard Entertainment: the game's own interface art |
-| In `Tiles/Kalimdor`: Mount Hyjal and Ahn'Qiraj | AI-generated paintings (ChatGPT), corrected by hand, made after the game's minimap and map art |
+| In `OpenMapVanilla/`: `Tiles/` (continents, cities, interiors, caves), except what is named below | Blizzard Entertainment: made from World of Warcraft's own map and minimap art |
+| In `OpenMapVanilla/`: `Media/Border.tga`, `Media/BorderSides.tga`, `Media/Size*.tga` | Blizzard Entertainment: the game's own interface art |
+| In `OpenMapVanilla/Tiles/Kalimdor`: Mount Hyjal and Ahn'Qiraj | AI-generated paintings (ChatGPT), corrected by hand, made after the game's minimap and map art |
 
 Copyright holders who want something changed or removed: please open an issue in this repository.
 

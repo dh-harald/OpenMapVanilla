@@ -40,6 +40,11 @@ OM.POLL = 0.5                   -- seconds between player position reads
 OM.TILE_QUALITY = 1             -- tile px per screen px wanted (lower: a coarser level sooner)
 OM.TILE_DIR = "Interface\\AddOns\\OpenMapVanilla\\Tiles\\"
 
+-- which client this is; one whose maps aren't quite 1.12's by a name (its differences: Map/Client.lua)
+local _, _, _, interface = GetBuildInfo()
+OM.UA = (GetUECvar or tonumber(interface) == 5875) and true or false        -- (1.12 says 11200)
+OM.CLIENT = OM.UA and "UA" or nil
+
 OM.floor, OM.ceil = math.floor, math.ceil
 OM.tinsert, OM.tgetn = table.insert, table.getn
 -- (its unit is the client's: ms on Unreal Azeroth, not on 1.12 with ClassicAPI)
@@ -51,7 +56,7 @@ function OM.ToMs(span)
 end
 
 -- the view's state; global (OpenMapVanilla.state) for /run inspection. S.zoom, S.cx, S.cy are in world
--- units; S.cont is the continent at the view's centre (the title's, the tile level's), S.fade the
+-- units; S.map is the map off the continents it is on (OwnMaps.lua; nil: the world); S.cont is the continent at the view's centre (the title's, the tile level's), S.fade the
 -- continent maps' opacity.
 OM.state = { zoom = 1, fit = 1, cx = 0, cy = 0, fade = 0, w = OM.WINDOW_W, h = OM.WINDOW_H,
 	lastWheel = 0, nextPoll = 0, nextHover = 0, tiles = 0, level = 0, layoutMs = 0, textures = 0 }
@@ -102,17 +107,21 @@ OM.WORLD_YW, OM.WORLD_YH = 44531.82907938571, 29687.90575403711
 OM.WORLD_AT = { [1] = { -8310.0, 1815.0 }, [2] = { 16625.0, 2470.0 } }
 
 -- every continent's zones in continent units, and its place on the world map (world units: the
--- world map's 1002x668 pixels; a continent unit is d.ws of them, its top-left at d.wx, d.wy), once
+-- world map's 1002x668 pixels; a continent unit is d.ws of them, its top-left at d.wx, d.wy); once more if the
+-- client has other zones
 OM.data = OpenMapVanillaData
-for c, d in pairs(OM.data) do
-	local kx, ky = OM.DW / d.w, OM.DH / d.h
-	local at = OM.WORLD_AT[c]
-	d.id, d.byFile = c, {}
-	d.ws = d.w / OM.WORLD_YW
-	d.wx, d.wy = at[1] * OM.DW / OM.WORLD_YW, at[2] * OM.DH / OM.WORLD_YH
-	for _, z in ipairs(d.zones) do
-		z.ux, z.uy, z.uw, z.uh = z.x * kx, z.y * ky, z.w * kx, z.h * ky
-		z.lfile = string.lower(z.file)
-		d.byFile[z.file] = z
+function OM.PlaceZones()
+	for c, d in pairs(OM.data) do
+		local kx, ky = OM.DW / d.w, OM.DH / d.h
+		local at = OM.WORLD_AT[c]
+		d.id, d.byFile = c, {}
+		d.ws = d.w / OM.WORLD_YW
+		d.wx, d.wy = at[1] * OM.DW / OM.WORLD_YW, at[2] * OM.DH / OM.WORLD_YH
+		for _, z in ipairs(d.zones) do
+			z.ux, z.uy, z.uw, z.uh = z.x * kx, z.y * ky, z.w * kx, z.h * ky
+			z.lfile = string.lower(z.file)
+			d.byFile[z.file] = z
+		end
 	end
 end
+OM.PlaceZones()

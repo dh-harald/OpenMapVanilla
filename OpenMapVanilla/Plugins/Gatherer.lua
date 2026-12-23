@@ -164,7 +164,7 @@ local function Update()
 	if view == lastView then return end
 	lastView = view
 	local used = 0
-	if S.zoom / S.fit >= MIN_ZOOM then
+	if OM.Past() >= MIN_ZOOM then
 		local SETTINGS = Gatherer_Settings
 		local size = SETTINGS.IconSize or 12
 		local alpha = SETTINGS.IconAlpha and SETTINGS.IconAlpha / 100 or 0.8

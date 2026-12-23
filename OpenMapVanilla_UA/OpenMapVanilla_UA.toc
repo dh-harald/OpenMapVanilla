@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: OpenMap Vanilla: Unreal Azeroth
+## Notes: The maps only Unreal Azeroth has, for OpenMap Vanilla. Loaded by it there, and only there.
+## Author: Criminal
+## Version: @project-version@
+## X-License: MIT (code); map art is not, see NOTICE.md
+## RequiredDeps: OpenMapVanilla
+## LoadOnDemand: 1
+
+Data.lua

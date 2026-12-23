@@ -54,6 +54,11 @@ local function Plugins()
 		end
 		if text then DEFAULT_CHAT_FRAME:AddMessage("  " .. name .. ": " .. color .. text .. "|r") end
 	end
+	if OM.CLIENT and OM.clientState ~= "loaded" then
+		DEFAULT_CHAT_FRAME:AddMessage("  " .. YELLOW .. OM.CLIENT_ADDON .. " (the maps only this client has) isn't loaded: "
+			.. tostring(OM.clientState) .. "|r")
+	end
+	if OM.CLIENT then OM.tinsert(raw, OM.CLIENT_ADDON .. ": " .. tostring(OM.clientState)) end
 	if missing[1] then
 		DEFAULT_CHAT_FRAME:AddMessage("  " .. GREY .. "Not installed: " .. table.concat(missing, ", ") .. "|r")
 	end

@@ -851,7 +851,7 @@ local function MarkLines(p)
 	end
 	local lines, n, more = Lines(p) or {}, 1, 0
 	if Module("Config"):Get("mapClusterTooltips") then
-		local near, r = S.zoom / S.fit >= MIN_ZOOM, 7 * OM.IconScale() / S.zoom
+		local near, r = OM.Past() >= MIN_ZOOM, 7 * OM.IconScale() / S.zoom
 		for _, what in ipairs({ "giver", "turnin" }) do
 			for _, zone in pairs(scene) do
 				for _, q in ipairs(zone.marks) do
@@ -1484,7 +1484,7 @@ local function Show()
 	local view = S.cx .. ":" .. S.cy .. ":" .. S.zoom .. ":" .. S.w .. ":" .. S.h .. ":" .. stamp
 	if view == lastView then return end
 	lastView = view
-	local near, n = S.zoom / S.fit >= MIN_ZOOM, 0
+	local near, n = OM.Past() >= MIN_ZOOM, 0
 	if patrolStamp ~= stamp or patrolNear ~= near then
 		patrolStamp, patrolNear = stamp, near
 		Patrols(near)

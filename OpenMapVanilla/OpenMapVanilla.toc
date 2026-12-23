@@ -20,6 +20,7 @@ Map\Border.lua
 Map\Pyramid.lua
 Map\World.lua
 Map\Minimap.lua
+Map\OwnMaps.lua
 Map\Island.lua
 Map\Cities.lua
 Map\Interiors.lua
@@ -31,6 +32,7 @@ Map\View.lua
 Map\Player.lua
 Map\Replace.lua
 Map\API.lua
+Map\Client.lua
 Plugins\PfQuest.lua
 Plugins\UnrealQuest.lua
 Plugins\Questie.lua

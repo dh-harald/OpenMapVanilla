@@ -36,7 +36,7 @@ end)
 -- gentler range than the dots': an icon must stay an icon)
 local ICON_ZOOM, ICON_SCALE = 10, { 0.6, 2 }
 function OM.IconScale()
-	local k = math.sqrt(S.zoom / S.fit / ICON_ZOOM)
+	local k = math.sqrt(OM.Past() / ICON_ZOOM)
 	return math.max(ICON_SCALE[1], math.min(ICON_SCALE[2], k))
 end
 
@@ -63,7 +63,7 @@ end
 function Dots.Begin(o)
 	o.shown = math.max(o.shown, o.used)
 	o.used = 0
-	local k = math.sqrt(S.zoom / S.fit / DOT_ZOOM)
+	local k = math.sqrt(OM.Past() / DOT_ZOOM)
 	o.scale = math.max(DOT_SCALE[1], math.min(DOT_SCALE[2], k))
 end
 

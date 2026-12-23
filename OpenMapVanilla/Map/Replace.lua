@@ -86,6 +86,7 @@ end)
 -- open: full screen, or the window
 function OM.Open()
 	if win:IsShown() then return end
+	OM.LoadClient()
 	OM.SetFullScreen(not Windowed())
 	win:Show()
 end

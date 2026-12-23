@@ -1,5 +1,9 @@
 package-as: OpenMapVanilla
 
+move-folders:
+  OpenMapVanilla/OpenMapVanilla: OpenMapVanilla
+  OpenMapVanilla/OpenMapVanilla_UA: OpenMapVanilla_UA
+
 ignore:
   - README.md
   - release.config.js

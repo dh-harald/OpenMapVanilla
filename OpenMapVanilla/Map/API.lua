@@ -37,6 +37,9 @@ local Call = OM.Call
 
 local places                    -- lower-case map file or name -> { d, z } (z nil: the continent)
 
+-- (the zones aren't the same any more: Client.lua)
+function OM.ForgetPlaces() places = nil end
+
 local function HBD()
 	return LibStub and LibStub("LibHereBeDragons-1.0", true)
 end
@@ -51,6 +54,10 @@ local function Resolve(where)
 				places[z.lfile] = { d, z }
 				places[string.lower(z.name)] = { d, z }
 			end
+		end
+		for _, d in ipairs(OM.maps) do
+			places[string.lower(d.file)] = { d, d.zones[1] }
+			places[string.lower(d.name)] = { d, d.zones[1] }
 		end
 	end
 	local hbd = HBD()
@@ -96,7 +103,7 @@ function API:WorldPointFromYards(instance, x, y)
 end
 
 -- a world point's zone (by the zones' borders; a city over its zone), else its continent: map file, name,
--- x, y (0..1 on its map), continent (1 Kalimdor, 2 the Eastern Kingdoms)
+-- x, y (0..1 on its map), continent (1 Kalimdor, 2 the Eastern Kingdoms; a map off them: the game's map id)
 function API:ZoneAt(wx, wy)
 	if type(wx) ~= "number" or type(wy) ~= "number" then return end
 	local d = OM.ContinentAt(wx)

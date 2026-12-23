@@ -41,11 +41,14 @@ A point is `x, y` from 0 to 1 on that place's map, as `GetPlayerMapPosition` giv
 | `OMV:WorldPointFromYards(instance, x, y)` | LibHereBeDragons-1.0 world coordinates on these clients: yards from the continent map's top-left, y down; instance 1 is Kalimdor, 0 the Eastern Kingdoms |
 | `OMV:AreaFile(id)` | the map file of the zone or city with that area id, or nil where it has no map of its own here |
 | `OMV:GetAreas()` | `{ [area id] = map file }`, all of them, read only |
-| `OMV:ZoneAt(wx, wy)` | `mapFile, name, x, y, continent` of the zone there, by the zones' own borders (a city over its zone), else of the continent |
+| `OMV:ZoneAt(wx, wy)` | `mapFile, name, x, y, continent` of the zone there, by the zones' own borders (a city over its zone), else of the continent. On a map off the continents `continent` is the game's own map id (813 for Winter Veil Vale) |
 | `OMV:GetDoubles(coords)` | zone maps overlap, and quest databases list a spot there once for each map. Give it one creature's or object's places as such a database has them (`{ x, y, areaId }`, 0 to 100): it returns `{ ["areaId\|x\|y"] = true }` for those another zone's entry already shows. Skip them. Read only, kept per table |
 | `OMV:GetCursorPoint()` | `wx, wy, over` (over: whether the cursor is over the open map) |
 | `OMV:IsShown()` | whether the map is open |
 | `OMV:GetView()` | `cx, cy, zoom, fade`: centre, screen units a world unit, and 0..1 from the world map to the continents' maps |
+
+A map off the continents that only this client has (`"WinterVeilVale"` on Unreal Azeroth) is a place like any
+other: pins and lines on it show while the view is on that map. Such places are known from `PLAYER_LOGIN` on.
 
 World points are this map's own units. Use them for pins and lines you compute yourself.
 

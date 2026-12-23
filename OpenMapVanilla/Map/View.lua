@@ -16,9 +16,9 @@ local DW, DH = OM.DW, OM.DH
 local floor = OM.floor
 local view, canvas, child, win = OM.view, OM.canvas, OM.child, OM.win
 
--- the continent a world point belongs to (their maps overlap over the sea between them)
+-- the continent a world point belongs to (their maps overlap over the sea between them), or the map off them
 function OM.ContinentAt(wx)
-	return OM.data[wx < DW / 2 and 1 or 2]
+	return OM.MapAt(wx) or OM.data[wx < DW / 2 and 1 or 2]
 end
 
 -- a continent point on the world map, and back
@@ -56,6 +56,11 @@ end
 -- of the two is nearer. Both open up gradually: zooming out there leads back to the map)
 local WEST_OPENS, PASSAGE_OPENS = { 240, 140 }, { 120, 80 }       -- the view's width, world units
 function OM.Clamp()
+	local m = S.map
+	if m then
+		S.cx, S.cy = ClampAxis(S.cx, m.wx, m.wx + DW, S.w), ClampAxis(S.cy, m.wy, m.wy + DH, S.h)
+		return
+	end
 	local a = Smooth(OM.CONT_FADE, S.zoom / S.fit)
 	local w, h, cx, cy = S.w / S.zoom, S.h / S.zoom, S.cx, S.cy
 	local west, p = OM.WEST * Smooth(WEST_OPENS, w), OM.PASSAGE
@@ -79,6 +84,7 @@ end
 -- the zone at a continent point (a city over its zone), by the zones' own borders (Data/Borders.lua:
 -- runs of 3 digits a row): their maps overlap, Mulgore's reaches far into the Barrens
 function OM.ZoneAt(d, px, py)
+	if d.map then return px >= 0 and px < DW and py >= 0 and py < DH and d.zones[1] or nil end
 	local b, n = OpenMapVanillaBorders, 0
 	local x, byte = floor(px * b.cells), string.byte
 	local row = x >= 0 and px < DW and b[d.id].rows[floor(py * b.cells) + 1]
@@ -87,7 +93,12 @@ function OM.ZoneAt(d, px, py)
 		if (byte(row, i) - 35) * 57 + byte(row, i + 1) - 35 > x then break end
 		n = byte(row, i + 2) - 35
 	end
-	return n > 0 and d.byFile[b[d.id].zones[n]] or nil
+	local z = n > 0 and d.byFile[b[d.id].zones[n]] or nil
+	-- (a zone only this client has isn't in them: its map's rectangle, over what 1.12 has there)
+	for _, o in ipairs(d.zones) do
+		if o.unbordered and px >= o.ux and px < o.ux + o.uw and py >= o.uy and py < o.uy + o.uh then z = o end
+	end
+	return z
 end
 
 -- the title: the continent in the middle of the view, the zoom, the zone under the cursor and the point (px, py)
@@ -95,7 +106,8 @@ end
 function OM.UpdateTitle(z, px, py)
 	local text = string.format("OpenMap  -  %s  -  %.1fx", S.fade > 0 and S.cont.name or "World", S.zoom / S.fit)
 	if z then
-		text = string.format("%s  -  %s  %.1f, %.1f", text, z.name, (px - z.ux) / z.uw * 100, (py - z.uy) / z.uh * 100)
+		-- (a map off the continents is its own only zone: named already)
+		text = string.format("%s  -  %s%.1f, %.1f", text, S.map and "" or z.name .. "  ", (px - z.ux) / z.uw * 100, (py - z.uy) / z.uh * 100)
 	end
 	if text ~= S.title then
 		S.title = text
@@ -105,12 +117,12 @@ end
 
 function OM.Relayout()
 	S.live = true
-	S.fade = Smooth(OM.CONT_FADE, S.zoom / S.fit)
+	S.fade = S.map and 1 or Smooth(OM.CONT_FADE, S.zoom / S.fit)
 	S.cont = OM.ContinentAt(S.cx)
-	canvas:SetWidth(DW * S.zoom)
+	canvas:SetWidth(((S.map and S.map.wx or 0) + DW) * S.zoom)
 	canvas:SetHeight(DH * S.zoom)
 	OM.Place()
-	OM.ShowWorldArt(true)
+	OM.ShowWorldArt(not S.map)
 	OM.UpdateTiles()
 	OM.PlacePlayer()
 end
@@ -127,8 +139,8 @@ end
 -- the zoom kept between the world fitting the view and MAX_ZOOM; past that over a cave, round the map
 -- point under view point (vx, vy), until it is all up (OM.CaveZoomAt, Caves.lua)
 local function Limit(z, vx, vy)
-	local lo, hi = S.fit, S.fit * OM.MAX_ZOOM
-	if z > hi and vx then
+	local lo, hi = S.fit, S.fit * (S.map and S.map.deep or OM.MAX_ZOOM)
+	if z > hi and vx and not S.map then
 		local cz = OM.CaveZoomAt(S.cx + (vx - S.w / 2) / S.zoom, S.cy + (vy - S.h / 2) / S.zoom)
 		if cz and cz > hi then hi = cz end
 	end
@@ -153,6 +165,13 @@ function OM.ZoomTo(newZ, vx, vy)
 	S.ease = { z = Limit(newZ, vx, vy), vx = vx, vy = vy }
 end
 
+-- zoomed out as far as a map off the continents goes, and once more: the world map
+local function Leave(newZ)
+	if not S.map or S.ease or newZ >= S.zoom or S.zoom > S.fit * 1.001 then return false end
+	OM.ShowWorld()
+	return true
+end
+
 local function Ease(elapsed)
 	local e = S.ease
 	local k = math.min(1, elapsed * OM.ZOOM_SPEED)
@@ -167,7 +186,7 @@ end
 
 -- the world map, framed
 function OM.ShowWorld()
-	S.ease = nil
+	S.ease, S.drag, S.map = nil, nil, nil
 	S.fit = math.min(S.w / DW, S.h / DH)
 	S.zoom, S.cx, S.cy = S.fit, DW / 2, DH / 2
 	OM.Clamp()
@@ -237,7 +256,8 @@ view:SetScript("OnMouseWheel", function(a1, a2)
 	S.lastWheel = now
 	local vx, vy = OM.CursorInView()
 	local z = S.ease and S.ease.z or S.zoom
-	OM.ZoomTo(delta > 0 and z * OM.WHEEL_STEP or z / OM.WHEEL_STEP, vx, vy)
+	z = delta > 0 and z * OM.WHEEL_STEP or z / OM.WHEEL_STEP
+	if not Leave(z) then OM.ZoomTo(z, vx, vy) end
 end)
 
 -- drags start from OnMouseDown: RegisterForDrag keeps OnMouseUp from arriving on Unreal Azeroth
@@ -258,7 +278,7 @@ view:SetScript("OnMouseUp", function()
 		return
 	end
 	if arg1 == "RightButton" then
-		OM.ZoomTo(S.zoom / 2, vx, vy)
+		if not Leave(S.zoom / 2) then OM.ZoomTo(S.zoom / 2, vx, vy) end
 	elseif S.drag and not S.drag.moved then
 		OM.ZoomTo(S.zoom * 2, vx, vy)
 	elseif S.drag then
@@ -310,6 +330,8 @@ win:SetScript("OnShow", function()
 	OM.ReadPlayer()
 	if S.player then
 		OM.ShowPlayer()
+	elseif S.inMap then
+		OM.ShowMap(S.inMap)
 	elseif not S.live then
 		OM.ShowWorld()
 	end

@@ -45,6 +45,9 @@ local function TileSet(d)
 		set.lv[s] = { frame = f, has = t[s], full = count == nx * ny, count = count, nx = nx, ny = ny,
 			span = t.tile / s, on = {}, laid = {}, pool = {}, dir = OM.TILE_DIR .. d.file .. "\\" .. d.file .. "_" .. s .. "_" }
 		set.lv[s].d = d
+		-- (the client's own of them: Client.lua)
+		set.lv[s].own = t.own and t.own[s]
+		set.lv[s].ownDir = "Interface\\AddOns\\" .. (OM.CLIENT_ADDON or "") .. "\\Tiles\\" .. (OM.CLIENT or "") .. "_" .. d.file .. "_" .. s .. "_"
 	end
 	d.tset = set
 	return set
@@ -68,7 +71,7 @@ local function ShowLevel(L, x1, y1, x2, y2, a)
 							t = L.frame:CreateTexture(nil, "BACKGROUND")
 							S.textures = S.textures + 1
 						end
-						t:SetTexture(L.dir .. i .. "_" .. j)
+						t:SetTexture((L.own and L.own[key] and L.ownDir or L.dir) .. i .. "_" .. j)
 						t.omA = nil
 						L.laid[key] = nil
 						L.on[key] = t
@@ -152,7 +155,8 @@ function OM.UpdateTiles()
 	S.tilesX, S.tilesY = S.cx, S.cy
 	local t0 = OM.clock()
 	S.tiles, S.miniTiles = 0, 0
-	for _, d in pairs(OM.data) do UpdateContinent(d, S.fade) end
+	for _, d in pairs(OM.data) do UpdateContinent(d, S.map and 0 or S.fade) end
+	OM.UpdateOwnMaps()
 	OM.UpdateIsland()
 	OM.UpdateCities()
 	OM.UpdateInteriors()
